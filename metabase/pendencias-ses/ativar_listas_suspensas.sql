@@ -1,0 +1,49 @@
+-- Native dropdown sources; configure @entidade locally.
+SET NAMES utf8mb4;
+USE metabase;
+CREATE TEMPORARY TABLE pend_dropdown_guard(ok INT NOT NULL CHECK(ok=1));
+START TRANSACTION;
+SET @colecao=(SELECT id FROM collection WHERE entity_id='pendenciasBI000000001');
+SET @dashboard=(SELECT id FROM report_dashboard WHERE collection_id=@colecao AND entity_id='pendenciasBI000000002');
+SET @fonte=(SELECT database_id FROM report_card WHERE collection_id=@colecao AND entity_id='pendenciasBI000000010');
+SET @criador=(SELECT creator_id FROM report_dashboard WHERE id=@dashboard);
+INSERT INTO pend_dropdown_guard SELECT IF(@dashboard IS NOT NULL AND @entidade IS NOT NULL AND @entidade>=0 AND @fonte IS NOT NULL AND @criador IS NOT NULL AND (SELECT COUNT(*) FROM report_card WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]$')=20 AND NOT EXISTS(SELECT 1 FROM collection WHERE entity_id='pendenciasBI000000301') AND EXISTS(SELECT 1 FROM report_dashboard WHERE id=@dashboard AND JSON_LENGTH(parameters)=5 AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[0].slug'))='periodo' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[1].slug'))='regiao' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[2].slug'))='local' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[3].slug'))='grupo' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[4].slug'))='tecnico'),1,0);
+INSERT INTO collection(name,description,location,slug,entity_id,archived_directly) SELECT CONVERT(0x417578696c696172657320e280942046696c74726f73 USING utf8mb4),'Dynamic dropdown sources',CONCAT(location,id,'/'),'auxiliares_filtros','pendenciasBI000000301',0 FROM collection WHERE id=@colecao;
+SET @aux=LAST_INSERT_ID();
+INSERT INTO report_card(name,description,display,dataset_query,visualization_settings,creator_id,database_id,query_type,collection_id,entity_id,parameters,parameter_mappings,card_schema,type,updated_at) VALUES(CONVERT(0x415558202d204c697374612064652072656769c3b56573 USING utf8mb4),'Dynamic dropdown source','table',REPLACE(REPLACE(CONVERT(0x7b226c69622f74797065223a226d62716c2f7175657279222c226461746162617365223a3938373635343332312c22737461676573223a5b7b226c69622f74797065223a226d62716c2e73746167652f6e6174697665222c226e6174697665223a2253454c4543542044495354494e435420434f414c45534345284e554c4c494628535542535452494e475f494e444558286c2e636f6d706c6574656e616d652c27203e20272c31292c2727292c2753656d206c6f63616c697a61c3a7c3a36f27292041532072656769616f2046524f4d20676c70695f7469636b6574732074204c454654204a4f494e20676c70695f6c6f636174696f6e73206c204f4e206c2e69643d742e6c6f636174696f6e735f696420574845524520742e656e7469746965735f69643d5f5f454e544954595f5f20414e4420742e69735f64656c657465643d3020554e494f4e2053454c454354202753656d206c6f63616c697a61c3a7c3a36f27204f524445522042592072656769616f227d5d7d USING utf8mb4),'987654321',CAST(@fonte AS CHAR)),'__ENTITY__',CAST(@entidade AS CHAR)),'{}',@criador,@fonte,'native',@aux,'pendenciasBI000000302','[]','[]',23,'question',NOW(6));
+SET @aux0=LAST_INSERT_ID();
+INSERT INTO report_card(name,description,display,dataset_query,visualization_settings,creator_id,database_id,query_type,collection_id,entity_id,parameters,parameter_mappings,card_schema,type,updated_at) VALUES(CONVERT(0x415558202d204c69737461206465206c6f63616c697a61c3a7c3b56573 USING utf8mb4),'Dynamic dropdown source','table',REPLACE(REPLACE(CONVERT(0x7b226c69622f74797065223a226d62716c2f7175657279222c226461746162617365223a3938373635343332312c22737461676573223a5b7b226c69622f74797065223a226d62716c2e73746167652f6e6174697665222c226e6174697665223a2253454c4543542044495354494e435420434f414c45534345284e554c4c4946286c2e636f6d706c6574656e616d652c2727292c2753656d206c6f63616c697a61c3a7c3a36f2729204153206c6f63616c697a6163616f2046524f4d20676c70695f7469636b6574732074204c454654204a4f494e20676c70695f6c6f636174696f6e73206c204f4e206c2e69643d742e6c6f636174696f6e735f696420574845524520742e656e7469746965735f69643d5f5f454e544954595f5f20414e4420742e69735f64656c657465643d3020554e494f4e2053454c454354202753656d206c6f63616c697a61c3a7c3a36f27204f52444552204259206c6f63616c697a6163616f227d5d7d USING utf8mb4),'987654321',CAST(@fonte AS CHAR)),'__ENTITY__',CAST(@entidade AS CHAR)),'{}',@criador,@fonte,'native',@aux,'pendenciasBI000000303','[]','[]',23,'question',NOW(6));
+SET @aux1=LAST_INSERT_ID();
+INSERT INTO report_card(name,description,display,dataset_query,visualization_settings,creator_id,database_id,query_type,collection_id,entity_id,parameters,parameter_mappings,card_schema,type,updated_at) VALUES(CONVERT(0x415558202d204c6973746120646520677275706f732074c3a9636e69636f73 USING utf8mb4),'Dynamic dropdown source','table',REPLACE(REPLACE(CONVERT(0x7b226c69622f74797065223a226d62716c2f7175657279222c226461746162617365223a3938373635343332312c22737461676573223a5b7b226c69622f74797065223a226d62716c2e73746167652f6e6174697665222c226e6174697665223a2253454c4543542044495354494e4354206e616d6520415320677275706f2046524f4d20676c70695f67726f75707320574845524520656e7469746965735f69643d5f5f454e544954595f5f20414e442069735f61737369676e3d3120414e44206e616d65204953204e4f54204e554c4c20414e44206e616d653c3e272720554e494f4e2053454c454354202753656d20677275706f27204f5244455220425920677275706f227d5d7d USING utf8mb4),'987654321',CAST(@fonte AS CHAR)),'__ENTITY__',CAST(@entidade AS CHAR)),'{}',@criador,@fonte,'native',@aux,'pendenciasBI000000304','[]','[]',23,'question',NOW(6));
+SET @aux2=LAST_INSERT_ID();
+INSERT INTO report_card(name,description,display,dataset_query,visualization_settings,creator_id,database_id,query_type,collection_id,entity_id,parameters,parameter_mappings,card_schema,type,updated_at) VALUES(CONVERT(0x415558202d204c697374612064652074c3a9636e69636f73 USING utf8mb4),'Dynamic dropdown source','table',REPLACE(REPLACE(CONVERT(0x7b226c69622f74797065223a226d62716c2f7175657279222c226461746162617365223a3938373635343332312c22737461676573223a5b7b226c69622f74797065223a226d62716c2e73746167652f6e6174697665222c226e6174697665223a2253454c4543542044495354494e435420434f414c45534345284e554c4c4946285452494d28434f4e4341545f5753282720272c752e66697273746e616d652c752e7265616c6e616d6529292c2727292c752e6e616d6529204153207465636e69636f2046524f4d20676c70695f75736572732075204a4f494e20676c70695f70726f66696c65735f7573657273207075204f4e2070752e75736572735f69643d752e6964204a4f494e20676c70695f70726f66696c65732070204f4e20702e69643d70752e70726f66696c65735f69642057484552452070752e656e7469746965735f69643d5f5f454e544954595f5f20414e4420752e69735f6163746976653d3120414e4420752e69735f64656c657465643d3020414e442028702e6e616d65204c494b45202754c3a9636e69636f2527204f5220702e6e616d6520494e20282753757065727669736f72272c2747657374c3a36f27292920414e4420434f414c45534345284e554c4c4946285452494d28434f4e4341545f5753282720272c752e66697273746e616d652c752e7265616c6e616d6529292c2727292c752e6e616d6529204953204e4f54204e554c4c20554e494f4e2053454c454354202753656d2074c3a9636e69636f27204f52444552204259207465636e69636f227d5d7d USING utf8mb4),'987654321',CAST(@fonte AS CHAR)),'__ENTITY__',CAST(@entidade AS CHAR)),'{}',@criador,@fonte,'native',@aux,'pendenciasBI000000305','[]','[]',23,'question',NOW(6));
+SET @aux3=LAST_INSERT_ID();
+UPDATE report_dashboard SET parameters=JSON_SET(parameters,'$[1].values_source_type','card',
+'$[1].values_query_type','list',
+'$[1].values_source_config',JSON_OBJECT('card_id',CAST(@aux0 AS UNSIGNED),'value_field',JSON_ARRAY('field','regiao',JSON_OBJECT('base-type','type/Text'))),
+'$[2].values_source_type','card',
+'$[2].values_query_type','list',
+'$[2].values_source_config',JSON_OBJECT('card_id',CAST(@aux1 AS UNSIGNED),'value_field',JSON_ARRAY('field','localizacao',JSON_OBJECT('base-type','type/Text'))),
+'$[3].values_source_type','card',
+'$[3].values_query_type','list',
+'$[3].values_source_config',JSON_OBJECT('card_id',CAST(@aux2 AS UNSIGNED),'value_field',JSON_ARRAY('field','grupo',JSON_OBJECT('base-type','type/Text'))),
+'$[4].values_source_type','card',
+'$[4].values_query_type','list',
+'$[4].values_source_config',JSON_OBJECT('card_id',CAST(@aux3 AS UNSIGNED),'value_field',JSON_ARRAY('field','tecnico',JSON_OBJECT('base-type','type/Text')))),updated_at=NOW(6) WHERE id=@dashboard;
+INSERT INTO pend_dropdown_guard SELECT IF(ROW_COUNT()=1,1,0);
+INSERT INTO pend_dropdown_guard SELECT IF((SELECT COUNT(*) FROM report_card WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_LENGTH(parameters)=5 AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[0].slug'))='periodo' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[1].slug'))='regiao' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[2].slug'))='local' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[3].slug'))='grupo' AND JSON_UNQUOTE(JSON_EXTRACT(parameters,'$[4].slug'))='tecnico')=20,1,0);
+UPDATE report_card SET parameters=JSON_SET(parameters,'$[1].values_source_type','card',
+'$[1].values_query_type','list',
+'$[1].values_source_config',JSON_OBJECT('card_id',CAST(@aux0 AS UNSIGNED),'value_field',JSON_ARRAY('field','regiao',JSON_OBJECT('base-type','type/Text'))),
+'$[2].values_source_type','card',
+'$[2].values_query_type','list',
+'$[2].values_source_config',JSON_OBJECT('card_id',CAST(@aux1 AS UNSIGNED),'value_field',JSON_ARRAY('field','localizacao',JSON_OBJECT('base-type','type/Text'))),
+'$[3].values_source_type','card',
+'$[3].values_query_type','list',
+'$[3].values_source_config',JSON_OBJECT('card_id',CAST(@aux2 AS UNSIGNED),'value_field',JSON_ARRAY('field','grupo',JSON_OBJECT('base-type','type/Text'))),
+'$[4].values_source_type','card',
+'$[4].values_query_type','list',
+'$[4].values_source_config',JSON_OBJECT('card_id',CAST(@aux3 AS UNSIGNED),'value_field',JSON_ARRAY('field','tecnico',JSON_OBJECT('base-type','type/Text')))),updated_at=NOW(6) WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]$';
+INSERT INTO pend_dropdown_guard SELECT IF(ROW_COUNT()=20,1,0);
+COMMIT;
+SELECT @dashboard AS dashboard_id,@aux AS colecao_auxiliar,@aux0 AS lista_regiao,@aux1 AS lista_localizacao,@aux2 AS lista_grupo,@aux3 AS lista_tecnico;
