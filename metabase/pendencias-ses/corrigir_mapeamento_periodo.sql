@@ -18,14 +18,14 @@ WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]
 INSERT INTO pend_mapping_guard SELECT IF(ROW_COUNT()=20,1,0);
 UPDATE report_dashboardcard dc JOIN report_card c ON c.id=dc.card_id
 SET dc.parameter_mappings=JSON_SET(dc.parameter_mappings,
- '$[0].target',JSON_ARRAY('dimension',JSON_ARRAY('template-tag','periodo')),
+ '$[0].target',JSON_ARRAY('dimension',JSON_ARRAY('template-tag','periodo'),JSON_OBJECT('stage-number',0)),
  '$[0].card_id',c.id,
  '$[1].card_id',c.id,
  '$[2].card_id',c.id,
  '$[3].card_id',c.id,
  '$[4].card_id',c.id)
 WHERE dc.dashboard_id=@dashboard AND c.collection_id=@colecao AND c.entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_LENGTH(dc.parameter_mappings)=5 AND JSON_UNQUOTE(JSON_EXTRACT(dc.parameter_mappings,'$[0].parameter_id'))='bd100000';
-INSERT INTO pend_mapping_guard SELECT IF((SELECT COUNT(*) FROM report_dashboardcard dc JOIN report_card c ON c.id=dc.card_id WHERE dc.dashboard_id=@dashboard AND c.collection_id=@colecao AND c.entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_UNQUOTE(JSON_EXTRACT(dc.parameter_mappings,'$[0].target[1][1]'))='periodo')=20,1,0);
+INSERT INTO pend_mapping_guard SELECT IF((SELECT COUNT(*) FROM report_dashboardcard dc JOIN report_card c ON c.id=dc.card_id WHERE dc.dashboard_id=@dashboard AND c.collection_id=@colecao AND c.entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_UNQUOTE(JSON_EXTRACT(dc.parameter_mappings,'$[0].target[1][1]'))='periodo' AND JSON_UNQUOTE(JSON_EXTRACT(dc.parameter_mappings,'$[0].target[2]."stage-number"'))='0')=20,1,0);
 INSERT INTO pend_mapping_guard SELECT IF((SELECT COUNT(*) FROM report_card WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_UNQUOTE(JSON_EXTRACT(dataset_query,'$.stages[0]."template-tags".periodo.dimension[2]'))=CAST(@campo AS CHAR))=20,1,0);
 COMMIT;
 SELECT @dashboard AS dashboard_id,COUNT(*) AS perguntas_mapeadas FROM report_card WHERE collection_id=@colecao AND entity_id REGEXP '^pendenciasBI0000000[12][0-9]$' AND JSON_UNQUOTE(JSON_EXTRACT(dataset_query,'$.stages[0]."template-tags".periodo.dimension[2]'))=CAST(@campo AS CHAR);
