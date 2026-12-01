@@ -1,0 +1,13 @@
+SET NAMES utf8mb4;
+USE metabase;
+CREATE TEMPORARY TABLE pend_guard(ok INT NOT NULL CHECK(ok=1));
+START TRANSACTION;
+SET @collection=(SELECT id FROM collection WHERE entity_id='pendenciasBI000000000');
+SET @dash=(SELECT id FROM report_dashboard WHERE entity_id='pendenciasBI000000000');
+INSERT INTO pend_guard SELECT IF(@collection IS NOT NULL AND @dash IS NOT NULL AND (SELECT COUNT(*) FROM report_dashboard WHERE collection_id=@collection)=1 AND (SELECT COUNT(*) FROM report_card WHERE collection_id=@collection)=20 AND NOT EXISTS(SELECT 1 FROM collection WHERE location LIKE CONCAT('%/',@collection,'/%')) AND NOT EXISTS(SELECT 1 FROM report_dashboardcard dc JOIN report_card c ON c.id=dc.card_id WHERE c.collection_id=@collection AND dc.dashboard_id<>@dash) AND NOT EXISTS(SELECT 1 FROM report_card c JOIN report_card p ON p.id=c.source_card_id WHERE p.collection_id=@collection AND NOT(c.collection_id <=> @collection)),1,0);
+DELETE FROM report_dashboardcard WHERE dashboard_id=@dash;
+DELETE FROM report_dashboard WHERE id=@dash AND collection_id=@collection;
+DELETE FROM report_card WHERE collection_id=@collection AND entity_id IN ('pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000001','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002','pendenciasBI000000002');
+INSERT INTO pend_guard SELECT IF(ROW_COUNT()=20,1,0);
+DELETE FROM collection WHERE id=@collection;
+COMMIT;
